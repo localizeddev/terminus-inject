@@ -2,13 +2,13 @@
 
 // ── UI phases reported to SwiftUI ──────────────────────────────────
 typedef NS_ENUM(NSInteger, InjectPhase) {
-    InjectPhaseIdle          = 0,
-    InjectPhaseKASLR         = 1,
-    InjectPhaseExploit       = 2,
-    InjectPhaseReady         = 3,   // KRW is up; waiting for user action
-    InjectPhaseInjecting     = 4,   // injection in progress
-    InjectPhaseDone          = 5,
-    InjectPhaseFailed        = 6,
+    InjectPhaseIdle = 0,
+    InjectPhaseKaslr = 1,
+    InjectPhaseExploit = 2,
+    InjectPhaseReady = 3,
+    InjectPhaseInjecting = 4,
+    InjectPhaseDone = 5,
+    InjectPhaseFailed = 6,
 };
 
 // ── Exploit lifecycle ──────────────────────────────────────────────
