@@ -354,7 +354,7 @@ struct InjectView: View {
         DispatchQueue.global(qos: .userInitiated).async {
             let result = InjectDylib(Int32(pid), self.dylibPath) { status in
                 DispatchQueue.main.async {
-                    self.statusText = status
+                    self.statusText = status ?? "Unknown"
                 }
             }
 
