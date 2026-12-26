@@ -17,10 +17,12 @@ jobs:
           path: overlay
 
       - name: Clone Terminus
-        run: git clone --depth 1 https://github.com/Revealer-team/Terminus.git terminus
+        run: |
+          git clone --depth 1 https://github.com/Revealer-team/Terminus.git terminus
 
       - name: Copy overlay files
         run: |
+          set -e
           cp overlay/app/bridging_header.h terminus/demo/app/bridging_header.h
           cp overlay/app/demo_run.m terminus/demo/app/demo_run.m
           cp overlay/app/demo_app.swift terminus/demo/app/demo_app.swift
@@ -29,31 +31,53 @@ jobs:
       - name: Build
         working-directory: terminus/demo
         run: |
+          set -o pipefail
+
           xcodebuild build \
             -project Demo.xcodeproj \
             -scheme Demo \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -arch arm64 \
             -derivedDataPath build \
             IPHONEOS_DEPLOYMENT_TARGET=16.0 \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES \
             PRODUCT_BUNDLE_IDENTIFIER=com.terminus.inject \
-            PRODUCT_NAME="TerminusInject"
+            PRODUCT_NAME=TerminusInject
+
+      - name: Locate built app
+        id: app
+        run: |
+          APP=$(find terminus/demo/build/Build/Products/Release-iphoneos \
+            -maxdepth 1 -name "*.app" -type d -print -quit)
+
+          if [ -z "$APP" ]; then
+            echo "ERROR: No .app bundle found."
+            exit 1
+          fi
+
+          echo "app_path=$APP" >> "$GITHUB_OUTPUT"
+          echo "Found app: $APP"
 
       - name: Package IPA
         run: |
-          APP=$(find terminus/demo/build -name "*.app" -type d | head -1)
+          set -e
+          rm -rf Payload TerminusInject.ipa
           mkdir -p Payload
-          cp -r "$APP" Payload/
-          zip -r TerminusInject.ipa Payload
+
+          cp -R "${{ steps.app.outputs.app_path }}" Payload/TerminusInject.app
+
+          /usr/bin/zip -r TerminusInject.ipa Payload
+
+          unzip -l TerminusInject.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: TerminusInject
           path: TerminusInject.ipa
+          if-no-files-found: error
           retention-days: 30
