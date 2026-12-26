@@ -90,7 +90,7 @@ struct InjectView: View {
     private var statusColor: Color {
         switch phase {
         case .idle:      return .gray
-        case .kaslr:     return .yellow
+        case .KASLR: return .yellow
         case .exploit:   return .orange
         case .ready:     return .green
         case .injecting: return .blue
@@ -130,8 +130,8 @@ struct InjectView: View {
 
     private var phaseIndicator: some View {
         VStack(spacing: 8) {
-            phaseRow("KASLR Recovery", active: phase.rawValue >= InjectPhase.kaslr.rawValue,
-                     done: phase.rawValue > InjectPhase.kaslr.rawValue)
+            phaseRow("KASLR Recovery", active: phase.rawValue >= InjectPhase.KASLR.rawValue,
+                     done: phase.rawValue > InjectPhase.KASLR.rawValue)
             phaseRow("ANE Exploit", active: phase.rawValue >= InjectPhase.exploit.rawValue,
                      done: phase.rawValue > InjectPhase.exploit.rawValue)
             phaseRow("Socket Carrier", active: phase.rawValue >= InjectPhase.ready.rawValue,
@@ -314,7 +314,7 @@ struct InjectView: View {
             DispatchQueue.main.async {
                 self.phase = newPhase
                 switch newPhase {
-                case .kaslr:
+                case .KASLR:
                     self.statusText = "Recovering KASLR slide..."
                 case .exploit:
                     self.statusText = "Running ANE exploit..."
